@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VZ Manager - انوائس سسٹم</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        
+        .header .subtitle {
+            color: #ecf0f1;
+            font-size: 14px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .item-list {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        
+        .item:hover {
+            transform: translateY(-2px);
+        }
+        
+        .item-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .price-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .price-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219653;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .invoice-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .invoice-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .invoice-item:last-child {
+            border-bottom: none;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .total-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #27ae60;
+        }
+        
+        .total-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+        
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .keypad-btn {
+            padding: 20px;
+            font-size: 18px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .keypad-btn:hover {
+            background: #34495e;
+            transform: scale(1.05);
+        }
+        
+        .keypad-btn.operator {
+            background: #3498db;
+        }
+        
+        .keypad-btn.clear {
+            background: #e74c3c;
+        }
+        
+        .keypad-btn.add {
+            background: #27ae60;
+            grid-column: span 3;
+        }
+        
+        .current-price {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+            margin-top: 30px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>VZ MANAGER - انوائس سسٹم</h1>
+            <div class="subtitle">آئٹم ریٹس تبدیل کریں اور انوائز تیار کریں</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="section">
+                <h2 class="section-title">📦 آئٹمز اور ریٹس</h2>
+                <div class="item-list" id="itemList">
+                    <!-- Items will be loaded here by JavaScript -->
+                </div>
+                
+                <div class="keypad">
+                    <button class="keypad-btn" onclick="appendToInput('7')">7</button>
+                    <button class="keypad-btn" onclick="appendToInput('8')">8</button>
+                    <button class="keypad-btn" onclick="appendToInput('9')">9</button>
+                    <button class="keypad-btn" onclick="appendToInput('4')">4</button>
+                    <button class="keypad-btn" onclick="appendToInput('5')">5</button>
+                    <button class="keypad-btn" onclick="appendToInput('6')">6</button>
+                    <button class="keypad-btn" onclick="appendToInput('1')">1</button>
+                    <button class="keypad-btn" onclick="appendToInput('2')">2</button>
+                    <button class="keypad-btn" onclick="appendToInput('3')">3</button>
+                    <button class="keypad-btn" onclick="appendToInput('0')">0</button>
+                    <button class="keypad-btn" onclick="appendToInput('00')">00</button>
+                    <button class="keypad-btn clear" onclick="clearInput()">C</button>
+                </div>
+                
+                <div style="margin-top: 20px; display: none;" id="priceEditSection">
+                    <h3>آئٹم کی قیمت تبدیل کریں</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="priceInput" placeholder="نیا ریٹ درج کریں" style="flex:1; padding: 12px; border: 2px solid #3498db; border-radius: 8px; font-size: 16px;">
+                        <button class="btn btn-success" onclick="updateItemPrice()">محفوظ کریں</button>
+                        <button class="btn btn-danger" onclick="cancelPriceEdit()">منسوخ کریں</button>
+                    </div>
+                    <input type="hidden" id="editingItemId">
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">🧾 انوائس</h2>
+                
+                <div class="invoice-items" id="invoiceItems">
+                    <!-- Invoice items will appear here -->
+                    <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                        ابھی کوئی آئٹم شامل نہیں کیا گیا
+                    </div>
+                </div>
+                
+                <div class="total-section">
+                    <div style="font-size: 18px; color: #2c3e50;">کل رقم</div>
+                    <div class="total-amount" id="totalAmount">Rs 0.00</div>
+                    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                        <button class="btn btn-success" onclick="printInvoice()">🖨️ انوائس پرنٹ کریں</button>
+                        <button class="btn btn-danger" onclick="clearInvoice()">🗑️ انوائس صاف کریں</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>VZ Manager System © 2025 | Demo Version</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample database of items with prices
+        let itemsDatabase = [
+            { id: 1, name: "ZINGER BURGER", price: 350 },
+            { id: 2, name: "CHRON BURGER", price: 320 },
+            { id: 3, name: "REEF BURGER", price: 300 },
+            { id: 4, name: "ONLY BY BROAST", price: 450 },
+            { id: 5, name: "SANG & LOW", price: 150 },
+            { id: 6, name: "CHRON ROLL", price: 250 },
+            { id: 7, name: "CH-RLAT ROLL", price: 280 },
+            { id: 8, name: "CH-RES ME ROLL", price: 300 },
+            { id: 9, name: "CRISPY ROLL", price: 220 },
+            { id: 10, name: "REEF ROLL", price: 240 },
+            { id: 11, name: "REEF ME ROLL", price: 260 }
+        ];
+
+        // Current invoice items
+        let invoiceItems = [];
+
+        // Load items on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadItems();
+            updateInvoiceDisplay();
+        });
+
+        // Load items from database
+        function loadItems() {
+            const itemList = document.getElementById('itemList');
+            itemList.innerHTML = '';
+            
+            itemsDatabase.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'item';
+                itemElement.innerHTML = `
+                    <div class="item-name">${item.name}</div>
+                    <div class="current-price">موجودہ ریٹ: Rs ${item.price.toFixed(2)}</div>
+                    <div class="price-input">
+                        <button class="btn btn-primary" onclick="addToInvoice(${item.id})">انوائس میں شامل کریں</button>
+                        <button class="btn" onclick="editItemPrice(${item.id})" style="background:#f39c12; color:white;">ریٹ تبدیل کریں</button>
+                    </div>
+                `;
+                itemList.appendChild(itemElement);
+            });
+        }
+
+        // Add item to invoice
+        function addToInvoice(itemId) {
+            const item = itemsDatabase.find(i => i.id === itemId);
+            if (!item) return;
+            
+            // Check if item already exists in invoice
+            const existingItem = invoiceItems.find(i => i.id === itemId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                invoiceItems.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+            
+            updateInvoiceDisplay();
+            showNotification(`${item.name} انوائس میں شامل کیا گیا`);
+        }
+
+        // Edit item price
+        function editItemPrice(itemId) {
+            const item = itemsDatabase.find(i => i.id === itemId);
+            if (!item) return;
+            
+            document.getElementById('priceEditSection').style.display = 'block';
+            document.getElementById('priceInput').value = item.price;
+            document.getElementById('editingItemId').value = itemId;
+            document.getElementById('priceInput').focus();
+        }
+
+        // Update item price in database
+        function updateItemPrice() {
+            const itemId = parseInt(document.getElementById('editingItemId').value);
+            const newPrice = parseFloat(document.getElementById('priceInput').value);
+            
+            if (isNaN(newPrice) || newPrice <= 0) {
+                showNotification('براہ کرم درست قیمت درج کریں', 'error');
+                return;
+            }
+            
+            const itemIndex = itemsDatabase.findIndex(i => i.id === itemId);
+            if (itemIndex !== -1) {
+                itemsDatabase[itemIndex].price = newPrice;
+                
+                // Update price in invoice items as well
+                invoiceItems.forEach(invItem => {
+                    if (invItem.id === itemId) {
+                        invItem.price = newPrice;
+                    }
+                });
+                
+                loadItems();
+                updateInvoiceDisplay();
+                cancelPriceEdit();
+                showNotification('ریٹ کامیابی سے اپڈیٹ ہوگیا');
+            }
+        }
+
+        // Cancel price editing
+        function cancelPriceEdit() {
+            document.getElementById('priceEditSection').style.display = 'none';
+            document.getElementById('priceInput').value = '';
+            document.getElementById('editingItemId').value = '';
+        }
+
+        // Update invoice display
+        function updateInvoiceDisplay() {
+            const invoiceItemsElement = document.getElementById('invoiceItems');
+            const totalAmountElement = document.getElementById('totalAmount');
+            
+            if (invoiceItems.length === 0) {
+                invoiceItemsElement.innerHTML = `
+                    <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                        ابھی کوئی آئٹم شامل نہیں کیا گیا
+                    </div>
+                `;
+                totalAmountElement.textContent = 'Rs 0.00';
+                return;
+            }
+            
+            let total = 0;
+            let invoiceHTML = '';
+            
+            invoiceItems.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                invoiceHTML += `
+                    <div class="invoice-item">
+                        <div style="flex: 2;">
+                            <strong>${item.name}</strong><br>
+                            <small>Rs ${item.price.toFixed(2)} فی آئٹم</small>
+                        </div>
+                        <div class="quantity-controls">
+                            <button class="qty-btn" onclick="updateQuantity(${index}, ${item.quantity - 1})">-</button>
+                            <span style="font-weight: bold; min-width: 30px; text-align: center;">${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity(${index}, ${item.quantity + 1})">+</button>
+                        </div>
+                        <div style="font-weight: bold; color: #2c3e50; min-width: 80px; text-align: right;">
+                            Rs ${itemTotal.toFixed(2)}
+                        </div>
+                        <button class="btn" onclick="removeFromInvoice(${index})" style="background:#e74c3c; color:white; padding:5px 10px; margin-left:10px;">×</button>
+                    </div>
+                `;
+            });
+            
+            invoiceItemsElement.innerHTML = invoiceHTML;
+            totalAmountElement.textContent = `Rs ${total.toFixed(2)}`;
+        }
+
+        // Update item quantity in invoice
+        function updateQuantity(index, newQuantity) {
+            if (newQuantity < 1) {
+                invoiceItems.splice(index, 1);
+            } else {
+                invoiceItems[index].quantity = newQuantity;
+            }
+            updateInvoiceDisplay();
+        }
+
+        // Remove item from invoice
+        function removeFromInvoice(index) {
+            invoiceItems.splice(index, 1);
+            updateInvoiceDisplay();
+            showNotification('آئٹم انوائس سے ہٹا دیا گیا', 'warning');
+        }
+
+        // Clear entire invoice
+        function clearInvoice() {
+            if (invoiceItems.length === 0) return;
+            
+            if (confirm('کیا آپ واقعی پوری انوائس صاف کرنا چاہتے ہیں؟')) {
+                invoiceItems = [];
+                updateInvoiceDisplay();
+                showNotification('انوائس صاف کر دی گئی', 'warning');
+            }
+        }
+
+        // Print invoice
+        function printInvoice() {
+            if (invoiceItems.length === 0) {
+                showNotification('انوائس خالی ہے', 'error');
+                return;
+            }
+            
+            let printContent = `
+                <html>
+                <head>
+                    <title>VZ Manager Invoice</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .invoice-header { text-align: center; margin-bottom: 30px; }
+                        .invoice-header h1 { color: #2c3e50; }
+                        .invoice-date { color: #7f8c8d; }
+                        .invoice-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        .invoice-table th { background: #2c3e50; color: white; padding: 12px; text-align: left; }
+                        .invoice-table td { padding: 10px; border-bottom: 1px solid #ddd; }
+                        .total-row { font-weight: bold; font-size: 18px; }
+                        .footer { text-align: center; margin-top: 40px; color: #7f8c8d; }
+                    </style>
+                </head>
+                <body>
+                    <div class="invoice-header">
+                        <h1>VZ MANAGER - انوائس</h1>
+                        <div class="invoice-date">تاریخ: ${new Date().toLocaleDateString('ur-PK')}</div>
+                    </div>
+                    
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>آئٹم</th>
+                                <th>مقدار</th>
+                                <th>قیمت</th>
+                                <th>کل</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            let total = 0;
+            invoiceItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                printContent += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>Rs ${item.price.toFixed(2)}</td>
+                        <td>Rs ${itemTotal.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            printContent += `
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="3" style="text-align: right;">کل رقم:</td>
+                                <td>Rs ${total.toFixed(2)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    
+                    <div class="footer">
+                        <p>VZ Manager System © 2025</p>
+                        <p>Demo Invoice - This is for demonstration purposes only</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Keypad functions
+        function appendToInput(value) {
+            const priceInput = document.getElementById('priceInput');
+            if (priceInput) {
+                priceInput.value += value;
+            }
+        }
+
+        function clearInput() {
+            const priceInput = document.getElementById('priceInput');
+            if (priceInput) {
+                priceInput.value = '';
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = type === 'error' ? '#e74c3c' : 
+                                              type === 'warning' ? '#f39c12' : '#27ae60';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
